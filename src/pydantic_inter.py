@@ -1,12 +1,16 @@
 import uuid
-import pydantic
+from uuid import UUID
 
-class User(pydantic.BaseModel):
+from pydantic import BaseModel, field_validator
+from rich import print
+
+
+class User(BaseModel):
     name: str
-    id: str = None
+    id: str|None = None
 
-    @pydantic.field_validator('id')
-    def validate_id(cls, user_id: str) -> str | None:
+    @field_validator("id")
+    def validate_id(cls, user_id: str | None) -> str | None:
         try:
             user_id = uuid.UUID(user_id, version=4)
             print(f"{user_id} is valid")
@@ -15,9 +19,11 @@ class User(pydantic.BaseModel):
             print(f"{user_id} is invalid")
             return None
 
+
 users = [
-    User(name='alpha', id= str(uuid.uuid4())),
-    User(name='beta'),
-    User(name='omega', id='invalid'),
+    User(name="alpha", id=str(uuid.uuid4())),
+    User(name="beta"),
+    User(name="omega", id="invalid"),
 ]
-[print(user) for user in users]
+res: list[User] = [user for user in users]
+print (*res, sep="\n")
